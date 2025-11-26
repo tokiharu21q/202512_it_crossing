@@ -1,0 +1,65 @@
+// Prismaスキーマファイル
+// このファイルはデータベースの構造を定義します
+
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+        
+        
+
+// 参加者テーブル
+model Participant {
+  id        String   @id @default(uuid()) // 主キー
+  name      String   // 名前
+  affiliation String? // 所属（オプション）
+  motivation  String? // 意気込み/狙う順位（オプション）
+  totalPoints Float   @default(0) // 合計獲得ポイント。@defaultはアトリビュート（属性）。
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // リレーション
+  selections GameSelection[] // 参加者の選択履歴
+
+  @@map("participants") // データベースのテーブル名を指定。
+}
+
+// ゲーム状態テーブル
+model GameState {
+  id        String   @id @default(uuid())
+  currentRound Int   @default(1) // 現在の回戦（1-5）
+  gameStatus String  @default("waiting") // waiting, countdown, playing, finished
+  startTime  DateTime? // ゲーム開始時刻
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("game_states")
+}
+
+// ゲーム選択テーブル（各回戦での参加者の選択を記録）
+model GameSelection {
+  id            String   @id @default(uuid())
+  participantId String   // 参加者ID
+  round         Int      // 回戦（1-5）
+  cardValue     Int      // 選択したカードの数字
+  points        Float    @default(0) // この回戦で獲得したポイント
+  createdAt     DateTime @default(now())
+
+  // リレーション
+  // participant: Participantテーブルへの関連
+  // fields: [participantId]: このテーブルのparticipantIdフィールドを使用
+  // references: [id]: Participantテーブルのidを参照
+  // onDelete: Cascade: 参加者が削除されたら、その参加者の選択も自動削除
+  participant   Participant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+
+  @@unique([participantId, round]) // 1人の参加者は1回戦につき1つの選択のみ
+  @@map("game_selections")
+  @@index([round]) // 回戦での検索を高速化
+}
+

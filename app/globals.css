@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --font-memoir: var(--font-memoir);
+  --font-g-square: var(--font-g-square);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  /* デフォルトフォントの切り替え */
+  /* カスタムフォント（g_squarebold_free_010.ttf）を使用する場合 */
+  font-family: var(--font-g-square), sans-serif;
+  /* 初期フォント（Arial, Helvetica）を使用する場合 */
+  /* font-family: Arial, Helvetica, sans-serif; */
+}
+
+/* 入力欄は初期フォントを使用 */
+input, textarea, select {
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* メインタイトル用フォントクラス */
+.font-memoir {
+  font-family: var(--font-memoir), sans-serif;
+}
+
+/* ステップ切り替え用バウンスアニメーション */
+@keyframes bounce-in {
+  0% {
+    opacity: 0.1;
+    transform: scale(0.1) translateY(-5px);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.005) translateY(0);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes bounce-out {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.005);
+  }
+  100% {
+    opacity: 0.1;
+    transform: scale(0.1) translateY(5px);
+  }
+}
+
+.animate-bounce-in {
+  animation: bounce-in 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.animate-bounce-out {
+  animation: bounce-out 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
